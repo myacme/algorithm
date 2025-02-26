@@ -1,18 +1,21 @@
+package shortestPath;
+
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.PriorityQueue;
 
 /**
- * 广度搜索
+ * 深度搜索
  *
  * @author ljx
  * @version 1.0.0
  * @create 2024/12/9 下午5:42
  */
-public class BFS {
+public class DFS {
 
-    static class Point {
+    static class Point implements Comparable<Point> {
         private int x;
 
         private int y;
@@ -26,8 +29,8 @@ public class BFS {
             this.y = y;
         }
 
-        public List<Point> getNext(Point start, Point end) {
-            List<Point> next = new ArrayList<>();
+        public PriorityQueue<Point> getNext(Point start, Point end) {
+            PriorityQueue<Point> next = new PriorityQueue<>();
             if (this.x > 0 && MAP[this.x - 1][this.y].able == 1) {
                 next.add(MAP[this.x - 1][this.y]);
             }
@@ -40,13 +43,17 @@ public class BFS {
             if (this.y < 9 && MAP[this.x][this.y + 1].able == 1) {
                 next.add(MAP[this.x][this.y + 1]);
             }
-            next.forEach(point -> point.last = this);
             return next;
         }
 
         @Override
         public String toString() {
             return x + "-" + y;
+        }
+
+        @Override
+        public int compareTo(Point o) {
+            return (this.x * 10 + this.y) - (o.x * 10 + o.y);
         }
     }
 
@@ -93,20 +100,22 @@ public class BFS {
     }
 
     public static Point findPath(Point start, Point end) {
-        List<Point> edge = new ArrayList<>();
-        edge.add(start);
-        while (!edge.isEmpty()) {
-            List<Point> edge1 = new ArrayList<>();
-            for (Point point : edge) {
-                if (point.x == end.x && point.y == end.y) {
-                    return end;
+        PriorityQueue<Point> next = start.getNext(start, end);
+        start.able = 2;
+        print();
+        if (start.x == end.x && start.y == end.y) {
+            start.last = end;
+            return end;
+        }
+        if (!next.isEmpty()) {
+            while (!next.isEmpty()) {
+                Point point = next.poll();
+                start.last = point;
+                Point path = findPath(point, end);
+                if (path != null) {
+                    return path;
                 }
-                point.able = 2;
-                edge1.addAll(point.getNext(start, end));
             }
-            edge.clear();
-            edge = edge1;
-//            print();
         }
         return null;
     }
@@ -114,13 +123,13 @@ public class BFS {
     public static void main(String[] args) {
         initializationGraph();
         Point start = MAP[5][0];
-        Point end = MAP[9][9];
+        Point end = MAP[5][9];
         LocalTime startTime = LocalTime.now();
         Point able = findPath(start, end);
         Duration duration = Duration.between(startTime, LocalTime.now());
         System.out.println(duration.toMillis());
         if (able == end) {
-            getPath(start, end);
+            getPath(end, start);
         }
         print();
     }

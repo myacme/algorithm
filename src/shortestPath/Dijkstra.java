@@ -1,3 +1,5 @@
+package shortestPath;
+
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -5,13 +7,13 @@ import java.util.List;
 import java.util.PriorityQueue;
 
 /**
- * A*算法
+ * 迪杰斯特拉
  *
  * @author ljx
  * @version 1.0.0
- * @create 2024/12/9 上午10:25
+ * @create 2024/12/11 下午3:06
  */
-public class AStar {
+public class Dijkstra {
 
     static class Point implements Comparable<Point> {
         private int x;
@@ -20,9 +22,11 @@ public class AStar {
 
         private int cost;
 
-        private int costAll;
+        private int foreCast;
 
         private int able = 1;
+
+        private int priority;
 
         private Point last;
 
@@ -33,16 +37,16 @@ public class AStar {
 
         public List<Point> getNext(Point start, Point end) {
             List<Point> next = new ArrayList<>();
-            if (this.x > 0 ) {
+            if (this.x > 0) {
                 next.add(MAP[this.x - 1][this.y]);
             }
-            if (this.x < 49) {
+            if (this.x < 9) {
                 next.add(MAP[this.x + 1][this.y]);
             }
-            if (this.y > 0 ) {
+            if (this.y > 0) {
                 next.add(MAP[this.x][this.y - 1]);
             }
-            if (this.y < 49 ) {
+            if (this.y < 9) {
                 next.add(MAP[this.x][this.y + 1]);
             }
             return next;
@@ -59,16 +63,16 @@ public class AStar {
 
         @Override
         public int compareTo(Point o) {
-            return this.costAll - o.costAll;
+            return this.priority - o.priority;
         }
     }
 
 
-    private static final Point[][] MAP = new Point[50][50];
+    private static final Point[][] MAP = new Point[10][10];
 
     public static void initializationGraph() {
-        for (int i = 0; i < 50; i++) {
-            for (int j = 0; j < 50; j++) {
+        for (int i = 0; i < 10; i++) {
+            for (int j = 0; j < 10; j++) {
                 MAP[i][j] = new Point(i, j);
             }
         }
@@ -76,10 +80,10 @@ public class AStar {
     }
 
     public static void obstacles(Point point) {
-        for (int i = 0; i < 30; i++) {
-            MAP[i + 10][40].able = 8;
-            MAP[10][i + 10].able = 8;
-            MAP[39][i + 10].able = 8;
+        for (int i = 0; i < 6; i++) {
+            MAP[i + 2][7].able = 8;
+            MAP[2][i + 1].able = 8;
+            MAP[7][i + 1].able = 8;
         }
     }
 
@@ -94,9 +98,10 @@ public class AStar {
             end = end.last;
         }
     }
+
     public static void print() {
-        for (int i = 0; i < 50; i++) {
-            for (int j = 0; j < 50; j++) {
+        for (int i = 0; i < 10; i++) {
+            for (int j = 0; j < 10; j++) {
                 System.out.print(MAP[i][j].able + " ");
             }
             System.out.println();
@@ -104,7 +109,7 @@ public class AStar {
         System.out.println();
     }
 
-    public static Point findPath(Point start, Point end) {
+    public static Point dijkstra(Point start, Point end) {
         PriorityQueue<Point> queue = new PriorityQueue<>();
         queue.offer(start);
         while (!queue.isEmpty()) {
@@ -113,27 +118,49 @@ public class AStar {
                 return end;
             }
             current.able = 2;
-            List<Point> nextList = current.getNext(start,end);
-            for (Point next : nextList ) {
+            List<Point> nextList = current.getNext(start, end);
+            for (Point next : nextList) {
                 int cost = current.cost + current.getAnticipateCost(next);
-                if (next.able == 1 || cost < next.cost){
+                if (next.able == 1 || cost < next.cost) {
                     next.cost = cost;
-                    next.costAll = cost + next.getAnticipateCost(end);
-                    queue.add(next);
+                    next.priority = cost ;
                     next.last = current;
+                    queue.add(next);
                 }
             }
-//            print();
+            print();
+        }
+        return null;
+    }
+    public static Point bestFirst(Point start, Point end) {
+        PriorityQueue<Point> queue = new PriorityQueue<>();
+        queue.offer(start);
+        while (!queue.isEmpty()) {
+            Point current = queue.poll();
+            if (current.x == end.x && current.y == end.y) {
+                return end;
+            }
+            current.able = 2;
+            List<Point> nextList = current.getNext(start, end);
+            for (Point next : nextList) {
+                if (next.last == null && next.able != 8) {
+                    next.foreCast = next.getAnticipateCost(end);
+                    next.priority = next.foreCast ;
+                    next.last = current;
+                    queue.add(next);
+                }
+            }
+            print();
         }
         return null;
     }
 
     public static void main(String[] args) {
         initializationGraph();
-        Point start = MAP[0][0];
-        Point end = MAP[49][49];
+        Point start = MAP[3][3];
+        Point end = MAP[7][9];
         LocalTime startTime = LocalTime.now();
-        Point able = findPath(start, end);
+        Point able = dijkstra(start, end);
         Duration duration = Duration.between(startTime, LocalTime.now());
         System.out.println(duration.toMillis());
         if (able == end) {
