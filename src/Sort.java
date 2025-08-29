@@ -165,7 +165,7 @@ public class Sort {
             int mid = (start + end) / 2;
             sortGb(arr, start, mid);
             sortGb(arr, mid + 1, end);
-            int temp[] = new int[end - start + 1];
+            int[] temp = new int[end - start + 1];
             int i = start;
             int j = mid + 1;
             int index = 0;
@@ -173,12 +173,11 @@ public class Sort {
                 if (arr[i] <= arr[j]) {
                     temp[index] = arr[i];
                     i++;
-                    index++;
                 } else {
                     temp[index] = arr[j];
                     j++;
-                    index++;
                 }
+                index++;
             }
             while (i <= mid) {
                 temp[index] = arr[i];
@@ -201,15 +200,15 @@ public class Sort {
      */
     public static void sortJs(int[] arr) {
         int max = arr[0];
-        for (int i = 0; i < arr.length; i++) {
-            max = max > arr[i] ? max : arr[i];
+        for (int item : arr) {
+            max = Math.max(max, item);
         }
         int[][] num = new int[10][arr.length];
         int[] count = new int[10];
         for (int i = 0, n = 1; i < (max + "").length(); i++, n *= 10) {
-            for (int j = 0; j < arr.length; j++) {
-                int oneNum = arr[j] / n % 10;
-                num[oneNum][count[oneNum]] = arr[j];
+            for (int value : arr) {
+                int oneNum = value / n % 10;
+                num[oneNum][count[oneNum]] = value;
                 count[oneNum]++;
             }
             int index = 0;
@@ -237,17 +236,17 @@ public class Sort {
             return array;
         }
         int min = array[0], max = array[0];
-        for (int i = 0; i < array.length; i++) {
-            if (min > array[i]) {
-                min = array[i];
+        for (int j : array) {
+            if (min > j) {
+                min = j;
             }
-            if (max < array[i]) {
-                max = array[i];
+            if (max < j) {
+                max = j;
             }
         }
         int[] count = new int[max - min + 1];
-        for (int i = 0; i < array.length; i++) {
-            count[array[i] - min]++;
+        for (int j : array) {
+            count[j - min]++;
         }
         int i = 0;
         int index = 0;
