@@ -19,11 +19,10 @@ public class 滑动窗口 {
 		String str = "abcnbml";
 		int left = 0;
 		int max = 0;
-		String str2 = "";
-		for (int right = 0; right < str.length(); right++) {
+        for (int right = 0; right < str.length(); right++) {
 			while (left <= right) {
 				String s = str.substring(left, right + 1);
-				if (!"".equals(s)) {
+				if (!s.isEmpty()) {
 					char[] chars = s.toCharArray();
 					HashSet set = new HashSet();
 					for (char c : chars) {
